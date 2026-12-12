@@ -22,22 +22,13 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,200..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62.5,300;62.5,900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/yazed-portrait.webp">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<svg class="fx" aria-hidden="true" focusable="false"><filter id="soft-glitch" x="-4%" y="0" width="108%" height="100%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.00001 0.06" numOctaves="1" seed="3" result="bands"/>
-  <feDisplacementMap in="SourceGraphic" in2="bands" scale="0" xChannelSelector="R" yChannelSelector="A" result="shifted"/>
-  <feColorMatrix in="shifted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-  <feOffset in="red" dx="0" result="redShift"/>
-  <feColorMatrix in="shifted" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
-  <feBlend in="redShift" in2="cyan" mode="screen"/>
-</filter></svg>
 
 <header class="nav">
   <a class="logo" href="#top" aria-label="Yazed Mlhem, back to top">ym<span>·</span></a>
@@ -56,7 +47,7 @@
   <div class="hero-meta mono"><span>PORTFOLIO — <span class="js-year">2026</span></span><span>ZGHARTA, LEBANON</span></div>
 
   <figure class="clip" aria-label="Portrait of Yazed Mlhem">
-    <div class="clip-inner"><div class="clip-media"><img class="clip-img" src="assets/yazed-portrait.webp" alt="Yazed Mlhem" width="800" height="1200" fetchpriority="high"><img class="clip-reveal" src="assets/yazed-cyborg.webp" alt="" aria-hidden="true" width="800" height="1200" decoding="async"><span class="lens" aria-hidden="true"></span></div></div>
+    <div class="clip-inner"><div class="clip-media"><img class="clip-img" src="assets/yazed-portrait.webp" alt="Yazed Mlhem" width="800" height="1200" fetchpriority="high"><img class="clip-reveal" src="assets/yazed-portrait.webp" alt="" aria-hidden="true" width="800" height="1200" decoding="async"></div></div>
     <div class="clip-hud mono" aria-hidden="true">
       <span class="rec"><i></i>REC</span><span class="js-tc">00:00:00:00</span>
       <span>CAM A</span><span>4K · 25FPS</span>
@@ -97,35 +88,35 @@
       <li class="stop">
         <span class="node" aria-hidden="true"></span>
         <p class="when">2022 — 2023</p>
-        <div class="co"><span class="co-logo has-img duo"><img class="wide" src="assets/logos/gree.png" alt="Gree logo" width="1292" height="260" loading="lazy"><i aria-hidden="true"></i><img src="assets/logos/top-ice.png" alt="Top Ice logo" width="275" height="260" loading="lazy"></span><h3><span class="t-thin">Gree / Top Ice</span><span class="t-bold" aria-hidden="true">Gree / Top Ice</span></h3></div>
+        <div class="co"><span class="co-logo has-img duo"><img class="wide" src="assets/logos/gree.webp" alt="Gree logo" width="1292" height="260" loading="lazy"><i aria-hidden="true"></i><img src="assets/logos/top-ice.webp" alt="Top Ice logo" width="275" height="260" loading="lazy"></span><h3><span class="t-thin">Gree / Top Ice</span><span class="t-bold" aria-hidden="true">Gree / Top Ice</span></h3></div>
         <p class="mono role">SOCIAL MEDIA DESIGNER</p>
         <p>Advertising visuals and social campaigns for air-conditioner products.</p>
       </li>
       <li class="stop">
         <span class="node" aria-hidden="true"></span>
         <p class="when">2022 — 2024</p>
-        <div class="co"><span class="co-logo has-img"><img class="wide2" src="assets/logos/think-online.png" alt="Think Online logo" width="596" height="200" loading="lazy"></span><h3><span class="t-thin">Think Online</span><span class="t-bold" aria-hidden="true">Think Online</span></h3></div>
+        <div class="co"><span class="co-logo has-img"><img class="wide2" src="assets/logos/think-online.webp" alt="Think Online logo" width="596" height="200" loading="lazy"></span><h3><span class="t-thin">Think Online</span><span class="t-bold" aria-hidden="true">Think Online</span></h3></div>
         <p class="mono role">SOCIAL MEDIA DESIGNER &amp; VIDEO EDITOR · REMOTE</p>
         <p>Social content, short video ads and promotional brand visuals.</p>
       </li>
       <li class="stop">
         <span class="node" aria-hidden="true"></span>
         <p class="when">2024 — 2025</p>
-        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/al-khaleej.png" alt="Al-Khaleej Travels logo" width="255" height="260" loading="lazy"></span><h3><span class="t-thin">Al Khaleej Travel</span><span class="t-bold" aria-hidden="true">Al Khaleej Travel</span></h3></div>
+        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/al-khaleej.webp" alt="Al-Khaleej Travels logo" width="255" height="260" loading="lazy"></span><h3><span class="t-thin">Al Khaleej Travel</span><span class="t-bold" aria-hidden="true">Al Khaleej Travel</span></h3></div>
         <p class="mono role">SOCIAL MEDIA DESIGNER &amp; VIDEO EDITOR</p>
         <p>Travel campaign visuals and promotional edits for digital platforms.</p>
       </li>
       <li class="stop">
         <span class="node" aria-hidden="true"></span>
         <p class="when">ONE SEASON</p>
-        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/sun.png" alt="Ehdeniyat Festival logo" width="253" height="260" loading="lazy"></span><h3><span class="t-thin">Ehdeniyat Festival</span><span class="t-bold" aria-hidden="true">Ehdeniyat Festival</span></h3></div>
+        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/sun.webp" alt="Ehdeniyat Festival logo" width="253" height="260" loading="lazy"></span><h3><span class="t-thin">Ehdeniyat Festival</span><span class="t-bold" aria-hidden="true">Ehdeniyat Festival</span></h3></div>
         <p class="mono role">VIDEOGRAPHER &amp; VIDEO EDITOR · FREELANCE</p>
         <p>Filmed and edited the festival's marketing campaign and promo videos.</p>
       </li>
       <li class="stop">
         <span class="node" aria-hidden="true"></span>
         <p class="when">2025 — 2026</p>
-        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/yvette-sarraf.png" alt="Yvette Sarraf Production Studio logo" width="452" height="260" loading="lazy"></span><h3><span class="t-thin">Yvette Sarraf Studio</span><span class="t-bold" aria-hidden="true">Yvette Sarraf Studio</span></h3></div>
+        <div class="co"><span class="co-logo has-img"><img class="tall" src="assets/logos/yvette-sarraf.webp" alt="Yvette Sarraf Production Studio logo" width="452" height="260" loading="lazy"></span><h3><span class="t-thin">Yvette Sarraf Studio</span><span class="t-bold" aria-hidden="true">Yvette Sarraf Studio</span></h3></div>
         <p class="mono role">VISUAL DESIGNER &amp; CONTENT CREATOR</p>
         <p>Social media visuals, promotional content and branded creative assets.</p>
       </li>
@@ -166,7 +157,7 @@
         <span class="wtitle display">Identity in motion</span>
         <span class="wtag mono">LOGO ANIMATION<br><small>YOUTUBE ↗</small></span>
         <span class="warrow" aria-hidden="true">↗</span>
-        <img class="wthumb" src="assets/work-logo-motion.jpg" alt="" loading="lazy" width="1600" height="900">
+        <img class="wthumb" src="assets/work-logo-motion.webp" alt="" loading="lazy" width="1600" height="900">
       </a>
     </li>
     <li class="wrow rise" style="--d:0.08s">
@@ -175,7 +166,7 @@
         <span class="wtitle display">Designed to connect</span>
         <span class="wtag mono">GRAPHIC DESIGN<br><small>DRIVE ↗</small></span>
         <span class="warrow" aria-hidden="true">↗</span>
-        <img class="wthumb" src="assets/work-designs.jpg" alt="" loading="lazy" width="1600" height="900">
+        <img class="wthumb" src="assets/work-designs.webp" alt="" loading="lazy" width="1600" height="900">
       </a>
     </li>
     <li class="wrow rise" style="--d:0.16s">
@@ -184,7 +175,7 @@
         <span class="wtitle display">Ehdeniyat Festival</span>
         <span class="wtag mono">CAMPAIGN VIDEO<br><small>YOUTUBE ↗</small></span>
         <span class="warrow" aria-hidden="true">↗</span>
-        <img class="wthumb" src="assets/ehdeniyat-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
+        <img class="wthumb" src="assets/ehdeniyat-thumb.webp" alt="" loading="lazy" width="1280" height="720">
       </a>
     </li>
     <li class="wrow rise" style="--d:0.24s">
@@ -193,15 +184,15 @@
         <span class="wtitle display">Beyond the ordinary</span>
         <span class="wtag mono">BLENDER + AI<br><small>YOUTUBE ↗</small></span>
         <span class="warrow" aria-hidden="true">↗</span>
-        <img class="wthumb" src="assets/blender-ai-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
+        <img class="wthumb" src="assets/blender-ai-thumb.webp" alt="" loading="lazy" width="1280" height="720">
       </a>
     </li>
   </ol>
   <div class="wpreview" aria-hidden="true">
-    <img src="assets/work-logo-motion.jpg" alt="" loading="lazy" width="1600" height="900">
-    <img src="assets/work-designs.jpg" alt="" loading="lazy" width="1600" height="900">
-    <img src="assets/ehdeniyat-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
-    <img src="assets/blender-ai-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
+    <img src="assets/work-logo-motion.webp" alt="" decoding="async" fetchpriority="low" width="1600" height="900">
+    <img src="assets/work-designs.webp" alt="" decoding="async" fetchpriority="low" width="1600" height="900">
+    <img src="assets/ehdeniyat-thumb.webp" alt="" decoding="async" fetchpriority="low" width="1280" height="720">
+    <img src="assets/blender-ai-thumb.webp" alt="" decoding="async" fetchpriority="low" width="1280" height="720">
   </div>
 </section>
 

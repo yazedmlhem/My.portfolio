@@ -10,25 +10,7 @@
 
   $$('.js-year').forEach(el => (el.textContent = new Date().getFullYear()));
 
-  /* ---------- lens mode: ?lens=color shows black & white with colour under the pointer ---------- */
-  if (new URLSearchParams(location.search).get('lens') === 'color') {
-    document.documentElement.classList.add('lens-color');
-    const rv = $('.clip-reveal'); if (rv) rv.src = $('.clip-img').src;
-  }
-
-  /* ---------- smooth scrolling (Lenis), light settings ---------- */
-  let lenis = null, velocity = 0;
-  if (!reduced && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1 });
-    lenis.on('scroll', e => { velocity = e.velocity || 0; });
-    window.__lenis = lenis;
-  }
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const id = a.getAttribute('href'); if (id.length < 2) return;
-    const t = $(id); if (!t) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(t, { duration: 1.4 }); else t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-  }));
+  let velocity = 0;
 
   /* ---------- intro: name letters rise ---------- */
   $$('.hero-name .line').forEach((line, li) => {
@@ -39,9 +21,10 @@
     });
   });
   const img0 = $('.clip-img');
-  Promise.all([
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    img0.complete ? Promise.resolve() : new Promise(r => { img0.onload = r; img0.onerror = r; })
+  // start the intro as soon as the portrait is ready; never wait more than 0.7s for fonts
+  Promise.race([
+    Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), img0.complete ? Promise.resolve() : new Promise(r => { img0.onload = r; img0.onerror = r; })]),
+    new Promise(r => setTimeout(r, 700))
   ]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('loaded'))));
 
   /* ---------- about statement: words light up while scrolling ---------- */
@@ -75,7 +58,7 @@
   /* ---------- elements ---------- */
   const hero = $('.hero'), heroPin = $('.hero-pin'), media = $('.clip-media'), clipBox = $('.clip'), heroName = $('.hero-name'), playhead = $('.playhead');
   const story = $('.story');
-  const turb = $('#soft-glitch feTurbulence'), disp = $('#soft-glitch feDisplacementMap'), redShift = $('#soft-glitch feOffset');
+  const nav = $('.nav');
   const route = $('.route'), base = $('.route-base'), line = $('.route-line'), stops = $$('.stop');
   const xband = $('.xband'), tracks = $$('.marquee-track');
   const about = $('.about'), frame3d = $('.neon-frame');
@@ -156,7 +139,9 @@
   stops.forEach(s => (s._f = -1));
   function frame(now) {
     const dt = Math.min((now - lastT) / 1000, 0.05) || 0.016; lastT = now;
-    const vh = innerHeight, y = scrollY, scrolled = y !== lastY; lastY = y;
+    const vh = innerHeight, y = scrollY, scrolled = y !== lastY;
+    if (lastY >= 0) velocity = mix(velocity, (y - lastY) / Math.max(dt, 0.008) / 60, 0.3);
+    lastY = y;
     let more = false;
 
     // pointer easing
@@ -194,16 +179,14 @@
           story.style.setProperty('--r', `${mix(44, 0, smooth((q - 0.6) / 0.4)).toFixed(1)}px`);
           playhead.style.transform = `translateX(${(clamp(q / 0.95) * playhead.parentElement.offsetWidth).toFixed(0)}px)`;
         }
-        // a light glitch only at the very start of the transition
-        const g = reduced ? 0 : Math.sin(Math.PI * clamp((q - 0.02) / 0.2));
-        if (g > 0.02) {
-          if (!glitchOn) { hero.style.filter = 'url(#soft-glitch)'; glitchOn = true; }
-          disp.setAttribute('scale', (g * 11).toFixed(1));
-          redShift.setAttribute('dx', (g * 3).toFixed(1));
-          turb.setAttribute('seed', String(1 + Math.floor(q * 60)));
-        } else if (glitchOn) { hero.style.filter = 'none'; glitchOn = false; }
+        // a light glitch once, right when the transition starts
+        if (!reduced && q > 0.03 && !glitchOn) { glitchOn = true; hero.classList.remove('jolt'); void hero.offsetWidth; hero.classList.add('jolt'); setTimeout(() => hero.classList.remove('jolt'), 450); }
+        if (q < 0.01) glitchOn = false;
       }
     }
+
+    /* NAV colour: dark text on the light hero, light text after it */
+    if (scrolled) nav.classList.toggle('dark', story.getBoundingClientRect().top < 40);
 
     /* STORY: line + company focus, using positions measured once */
     if (routeLen && (!inView.size || inView.has(story))) {
@@ -265,17 +248,14 @@
   let raf = 0;
   function tick(t) {
     raf = 0;
-    if (lenis) lenis.raf(t);
     const more = frame(t);
-    // with Lenis the loop keeps running only while something moves
-    if (more || (lenis && lenis.isScrolling)) raf = requestAnimationFrame(tick);
+    if (more) raf = requestAnimationFrame(tick);
   }
   function request() { if (!raf) raf = requestAnimationFrame(tick); }
   addEventListener('scroll', request, { passive: true });
   addEventListener('wheel', request, { passive: true });
   addEventListener('touchmove', request, { passive: true });
   addEventListener('keydown', request);
-  if (lenis) lenis.on('scroll', request);
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); request(); }, 150); });
   addEventListener('load', () => { measure(); request(); });
   if (document.fonts) document.fonts.ready.then(() => { measure(); request(); });
