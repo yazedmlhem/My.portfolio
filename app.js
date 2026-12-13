@@ -88,8 +88,7 @@
     setTimeout(() => { if (!lens.used) { lens.demo = performance.now(); request(); } }, 2600);
   }
 
-  /* ---------- work: preview loops, viewer, chapter nav ---------- */
-  const cards = $$('.card[data-loop]');
+  /* ---------- work: category decks, tray of films, viewer ---------- */
   const loopOn = c => {
     let v = c._v;
     if (!v) {
@@ -102,53 +101,85 @@
     const p = v.play(); if (p) p.then(() => c.classList.add('playing'), () => {});
   };
   const loopOff = c => { if (c._v) { c._v.pause(); c.classList.remove('playing'); } };
-  if (!reduced) {
-    if (canHover) cards.forEach(c => { c.addEventListener('pointerenter', () => loopOn(c)); c.addEventListener('pointerleave', () => loopOff(c)); });
-    else if ('IntersectionObserver' in window) {
-      const lio = new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? loopOn : loopOff)(e.target)), { threshold: 0.7 });
-      cards.forEach(c => lio.observe(c));
-    }
-  }
+  const allLoopsOff = () => $$('.card[data-loop]').forEach(loopOff);
+  const loopIO = !reduced && !canHover && 'IntersectionObserver' in window
+    ? new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? loopOn : loopOff)(e.target)), { threshold: 0.7 }) : null;
 
   const lb = $('.lb'), stage = lb && $('.lb-stage', lb), lbCap = lb && $('.lb-cap', lb);
   const closeLb = () => { if (lb && lb.open) lb.close(); };
   if (lb && lb.showModal) {
-    $$('.card:not([data-kind="ytext"])').forEach(c => $('.card-btn', c).addEventListener('click', e => {
-      e.preventDefault();
-      const k = c.dataset.kind; let el;
-      if (k === 'yt') {
-        el = document.createElement('iframe');
-        el.src = `https://www.youtube-nocookie.com/embed/${c.dataset.id}?autoplay=1&rel=0&playsinline=1`;
-        el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true; el.title = c.dataset.title;
-      } else if (k === 'video') {
-        el = document.createElement('video');
-        el.src = c.dataset.src; el.controls = true; el.autoplay = true; el.playsInline = true; el.poster = $('img', c).src;
-      } else {
-        el = document.createElement('img'); el.src = c.dataset.src; el.alt = c.dataset.title;
-      }
-      cards.forEach(loopOff);
-      stage.replaceChildren(el); lbCap.textContent = c.dataset.title;
-      if (k === 'yt') { const a = document.createElement('a'); a.href = `https://www.youtube.com/watch?v=${c.dataset.id}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YOUTUBE ↗'; lbCap.append('  ·  ', a); }
-      lb.showModal();
-    }));
     $('.lb-close', lb).addEventListener('click', closeLb);
     lb.addEventListener('click', e => { if (e.target === lb || e.target === stage) closeLb(); });
-    lb.addEventListener('close', () => stage.replaceChildren());
+    lb.addEventListener('close', () => { if (!lb.open) stage.replaceChildren(); });
   }
+  const openCard = c => {
+    const k = c.dataset.kind; let el;
+    if (k === 'yt') {
+      el = document.createElement('iframe');
+      el.src = `https://www.youtube-nocookie.com/embed/${c.dataset.id}?autoplay=1&rel=0&playsinline=1`;
+      el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true; el.title = c.dataset.title;
+    } else if (k === 'video') {
+      el = document.createElement('video');
+      el.src = c.dataset.src; el.controls = true; el.autoplay = true; el.playsInline = true; el.poster = $('img', c).src;
+    } else {
+      el = document.createElement('img'); el.src = c.dataset.src; el.alt = c.dataset.title;
+    }
+    allLoopsOff();
+    stage.replaceChildren(el); lbCap.textContent = c.dataset.title;
+    if (k === 'yt') { const a = document.createElement('a'); a.href = `https://www.youtube.com/watch?v=${c.dataset.id}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YOUTUBE ↗'; lbCap.append('  ·  ', a); }
+    lb.showModal();
+  };
+  const bindCard = c => {
+    if (c.dataset.kind !== 'ytext' && lb && lb.showModal) $('.card-btn', c).addEventListener('click', e => { e.preventDefault(); openCard(c); });
+    if (c.dataset.loop && !reduced) {
+      if (canHover) { c.addEventListener('pointerenter', () => loopOn(c)); c.addEventListener('pointerleave', () => loopOff(c)); }
+      else if (loopIO) loopIO.observe(c);
+    }
+  };
+  $$('.card').forEach(bindCard);
 
-  $$('.wcat .more').forEach(b => b.addEventListener('click', () => {
-    const cat = b.closest('.wcat'), open = cat.classList.toggle('open');
-    b.setAttribute('aria-expanded', open);
-    $('span', b).textContent = open ? 'SHOW LESS' : `VIEW MORE · ${b.dataset.n}`;
-    if (!open) { cards.forEach(loopOff); cat.scrollIntoView({ block: 'start' }); }
-  }));
-
-  const wnavLinks = $$('.wnav a');
-  if (wnavLinks.length && 'IntersectionObserver' in window) {
-    const nio = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) wnavLinks.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    $$('.wcat').forEach(s => nio.observe(s));
+  // category decks: hover (or tap) a deck to open its films in the tray under its row
+  const catsEl = $('.cats'), catEls = $$('.cat'), tray = $('.vtray');
+  if (catsEl && tray) {
+    const tGrid = $('.vtray-grid', tray), tNote = $('.vtray-note', tray);
+    let cur = null, closeT = 0;
+    const place = () => {
+      const cols = getComputedStyle(catsEl).gridTemplateColumns.split(' ').length || 1;
+      catEls.forEach((c, i) => (c.style.order = i * 2));
+      if (!cur) return;
+      const i = catEls.indexOf(cur), end = Math.min(catEls.length - 1, Math.floor(i / cols) * cols + cols - 1);
+      tray.style.order = end * 2 + 1;
+      const cr = cur.getBoundingClientRect(), gr = catsEl.getBoundingClientRect();
+      tray.style.setProperty('--ax', (cr.left - gr.left + cr.width / 2).toFixed(0) + 'px');
+    };
+    const open = c => {
+      clearTimeout(closeT);
+      if (cur === c) return;
+      if (cur) { cur.classList.remove('on'); $('.cat-btn', cur).setAttribute('aria-expanded', 'false'); }
+      allLoopsOff(); if (loopIO) $$('.card', tGrid).forEach(x => loopIO.unobserve(x));
+      cur = c; c.classList.add('on'); $('.cat-btn', c).setAttribute('aria-expanded', 'true');
+      tGrid.replaceChildren($('template', c).content.cloneNode(true));
+      $$('.card', tGrid).forEach((x, k) => { x.style.setProperty('--k', k); bindCard(x); });
+      tNote.textContent = c.dataset.note;
+      place();
+      tray.classList.remove('show'); void tray.offsetWidth; tray.classList.add('open', 'show');
+    };
+    const close = () => {
+      if (!cur) return;
+      cur.classList.remove('on'); $('.cat-btn', cur).setAttribute('aria-expanded', 'false');
+      cur = null; allLoopsOff(); tray.classList.remove('open', 'show');
+    };
+    catEls.forEach(c => {
+      $('.cat-btn', c).addEventListener('click', () => (cur === c && !canHover ? close() : open(c)));
+      if (canHover) c.addEventListener('pointerenter', () => open(c));
+    });
+    if (canHover) {
+      catsEl.addEventListener('pointerleave', () => { closeT = setTimeout(close, 500); });
+      catsEl.addEventListener('pointerenter', () => clearTimeout(closeT));
+    }
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !(lb && lb.open)) close(); });
+    addEventListener('resize', place);
+    place();
   }
 
   /* ---------- tiles: soft spotlight under the pointer ---------- */

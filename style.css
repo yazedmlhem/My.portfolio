@@ -172,7 +172,8 @@ a{color:inherit;text-decoration:none}
 .wcat-meta a:hover{text-decoration:underline}
 .sub{margin:34px 0 14px;color:var(--muted);font-size:11px}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:clamp(10px,1.2vw,16px)}
-.g-v{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.g-v{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1000px){.g-v{grid-template-columns:repeat(3,1fr)}}
 .g-yt{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .g-img{display:block;columns:4 240px;column-gap:clamp(10px,1.2vw,16px)}
 .g-3{columns:3 240px}
@@ -201,6 +202,41 @@ a{color:inherit;text-decoration:none}
 .card-btn:hover .card-media::after,.card-btn:focus-visible .card-media::after{box-shadow:inset 0 0 0 2px var(--lime)}
 .card-btn:hover .play,.card-btn:focus-visible .play{opacity:1;transform:scale(1)}
 .card-btn:hover .card-cap b{color:var(--lime)}
+/* category decks + tray */
+.cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(14px,1.6vw,24px)}
+.cat-btn{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.deck{position:relative;display:block;aspect-ratio:4/5;border-radius:18px;background:radial-gradient(80% 70% at 50% 60%,#16210f,#0b100c);border:1px solid #e7ffdb14;overflow:hidden;transition:border-color .5s}
+.deck .d{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:10px;box-shadow:0 18px 40px #000a;transform-origin:50% 90%;transition:transform .8s var(--smooth),filter .6s}
+.deck .d0{z-index:4;transform:translate(-50%,-46%)}
+.deck .d1{z-index:3;transform:translate(-50%,-46%) translateX(-22%) rotate(-8deg) scale(.92);filter:brightness(.55)}
+.deck .d2{z-index:2;transform:translate(-50%,-46%) translateX(22%) rotate(8deg) scale(.92);filter:brightness(.55)}
+.deck .d3{z-index:1;transform:translate(-50%,-46%) translateY(-6%) scale(.86);filter:brightness(.4)}
+.cat-btn:hover .deck,.cat.on .deck{border-color:#c4ff5266}
+.cat-btn:hover .d0,.cat.on .d0{transform:translate(-50%,-50%) scale(1.04)}
+.cat-btn:hover .d1,.cat.on .d1{transform:translate(-50%,-46%) translateX(-52%) rotate(-14deg) scale(.9);filter:brightness(.8)}
+.cat-btn:hover .d2,.cat.on .d2{transform:translate(-50%,-46%) translateX(52%) rotate(14deg) scale(.9);filter:brightness(.8)}
+.cat-btn:hover .d3,.cat.on .d3{transform:translate(-50%,-46%) translateY(-16%) scale(.84);filter:brightness(.6)}
+.cat-cap{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px;padding:16px 4px 0}
+.cat-num{color:var(--muted);font-size:11px}
+.cat-cap b{font-size:clamp(26px,2.3vw,38px);line-height:.95;font-weight:400;transition:color .4s}
+.cat-cap small{grid-column:2;margin-top:8px;color:var(--muted);font-size:10px}
+.cat-btn:hover .cat-cap b,.cat.on .cat-cap b{color:var(--lime)}
+.vtray{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--smooth);order:999}
+.vtray.open{grid-template-rows:1fr}
+.vtray-in{position:relative;min-height:0;overflow:hidden}
+.vtray.open .vtray-in{overflow:visible}
+.vtray.open .vtray-in::before{content:"";position:absolute;left:var(--ax,10%);top:2px;width:16px;height:16px;background:var(--lime);transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.vtray-note{margin:0;padding:22px 0 14px;border-top:1px solid #c4ff5255;margin-top:10px;color:var(--muted);font-size:11px}
+.vtray-grid{list-style:none;margin:0;padding:0 0 10px;display:grid;grid-template-columns:repeat(4,minmax(0,250px));gap:clamp(12px,1.4vw,20px)}
+.vtray.show .card{animation:trayIn .8s var(--smooth) both;animation-delay:calc(var(--k) * 70ms)}
+@keyframes trayIn{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+.empty{display:grid;place-items:center;min-height:180px;border:1px dashed #e7ffdb2e;border-radius:18px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+@media (max-width:1100px){.cats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .vtray-grid{grid-template-columns:repeat(2,1fr)}
+  .cat-cap b{font-size:24px}
+}
 /* viewer */
 .lb{width:100vw;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#eef3ec;overflow:hidden}
 .lb::backdrop{background:#030504eb}
