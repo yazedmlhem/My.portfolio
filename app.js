@@ -62,7 +62,6 @@
   const route = $('.route'), base = $('.route-base'), line = $('.route-line'), stops = $$('.stop');
   const xband = $('.xband'), tracks = $$('.marquee-track');
   const about = $('.about'), frame3d = $('.neon-frame');
-  const preview = $('.wpreview'), previewImgs = preview ? $$('img', preview) : [];
 
   /* ---------- pointer ---------- */
   const pointer = { x: 0, y: 0, sx: 0, sy: 0, cx: 0, cy: 0 };
@@ -89,19 +88,60 @@
     setTimeout(() => { if (!lens.used) { lens.demo = performance.now(); request(); } }, 2600);
   }
 
-  /* ---------- work list: floating preview follows the pointer ---------- */
-  const pv = { x: 0, y: 0, on: false, idx: -1 };
-  if (preview && canHover && !reduced) {
-    $$('.wrow a').forEach(a => {
-      a.addEventListener('pointerenter', e => {
-        const i = +a.dataset.i;
-        if (!pv.on) { pv.x = e.clientX; pv.y = e.clientY; }
-        pv.on = true; preview.classList.add('on');
-        if (i !== pv.idx) { previewImgs.forEach((im, k) => im.classList.toggle('on', k === i)); pv.idx = i; }
-        request();
-      });
-    });
-    $('.wlist').addEventListener('pointerleave', () => { pv.on = false; preview.classList.remove('on'); request(); });
+  /* ---------- work: preview loops, viewer, chapter nav ---------- */
+  const cards = $$('.card[data-loop]');
+  const loopOn = c => {
+    let v = c._v;
+    if (!v) {
+      v = c._v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.src = c.dataset.loop;
+      $('.card-media', c).appendChild(v);
+    }
+    const p = v.play(); if (p) p.then(() => c.classList.add('playing'), () => {});
+  };
+  const loopOff = c => { if (c._v) { c._v.pause(); c.classList.remove('playing'); } };
+  if (!reduced) {
+    if (canHover) cards.forEach(c => { c.addEventListener('pointerenter', () => loopOn(c)); c.addEventListener('pointerleave', () => loopOff(c)); });
+    else if ('IntersectionObserver' in window) {
+      const lio = new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? loopOn : loopOff)(e.target)), { threshold: 0.7 });
+      cards.forEach(c => lio.observe(c));
+    }
+  }
+
+  const lb = $('.lb'), stage = lb && $('.lb-stage', lb), lbCap = lb && $('.lb-cap', lb);
+  const closeLb = () => { if (lb && lb.open) lb.close(); };
+  if (lb && lb.showModal) {
+    $$('.card:not([data-kind="ytext"])').forEach(c => $('.card-btn', c).addEventListener('click', e => {
+      e.preventDefault();
+      const k = c.dataset.kind; let el;
+      if (k === 'yt') {
+        el = document.createElement('iframe');
+        el.src = `https://www.youtube-nocookie.com/embed/${c.dataset.id}?autoplay=1&rel=0&playsinline=1`;
+        el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true; el.title = c.dataset.title;
+      } else if (k === 'video') {
+        el = document.createElement('video');
+        el.src = c.dataset.src; el.controls = true; el.autoplay = true; el.playsInline = true; el.poster = $('img', c).src;
+      } else {
+        el = document.createElement('img'); el.src = c.dataset.src; el.alt = c.dataset.title;
+      }
+      cards.forEach(loopOff);
+      stage.replaceChildren(el); lbCap.textContent = c.dataset.title;
+      if (k === 'yt') { const a = document.createElement('a'); a.href = `https://www.youtube.com/watch?v=${c.dataset.id}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YOUTUBE ↗'; lbCap.append('  ·  ', a); }
+      lb.showModal();
+    }));
+    $('.lb-close', lb).addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb || e.target === stage) closeLb(); });
+    lb.addEventListener('close', () => stage.replaceChildren());
+  }
+
+  const wnavLinks = $$('.wnav a');
+  if (wnavLinks.length && 'IntersectionObserver' in window) {
+    const nio = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) wnavLinks.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    $$('.wcat').forEach(s => nio.observe(s));
   }
 
   /* ---------- tiles: soft spotlight under the pointer ---------- */
@@ -204,15 +244,6 @@
         if (f !== target) more = true;
         if (Math.abs(f - s._f) > 0.002) { s.style.setProperty('--f', f.toFixed(3)); s._f = f; s.classList.toggle('lit', f > 0.55); }
       });
-    }
-
-    /* WORK preview follows the pointer */
-    if (pv.on || (preview && preview.classList.contains('on'))) {
-      pv.x = mix(pv.x, pointer.cx, 0.16); pv.y = mix(pv.y, pointer.cy, 0.16);
-      const w = preview.offsetWidth, h = preview.offsetHeight;
-      const tilt = clamp((pointer.cx - pv.x) * 0.06, -8, 8);
-      preview.style.transform = `translate3d(${(pv.x - w / 2).toFixed(1)}px, ${(pv.y - h / 2).toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-      if (Math.abs(pv.x - pointer.cx) > 0.3 || Math.abs(pv.y - pointer.cy) > 0.3) more = true;
     }
 
     /* CROSSING BANDS: drift only while on screen, faster with scroll speed */
