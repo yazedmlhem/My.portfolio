@@ -182,6 +182,38 @@
     place();
   }
 
+  $$('.wcat .more').forEach(b => b.addEventListener('click', () => {
+    const cat = b.closest('.wcat'), open = cat.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+    $('span', b).textContent = open ? 'SHOW LESS' : `VIEW MORE · ${b.dataset.n}`;
+    if (!open) cat.scrollIntoView({ block: 'start' });
+  }));
+
+  /* ---------- showreel button, contact form, analytics ---------- */
+  const reelBtn = $('.reel-play'), reelCard = $('.reel .card-btn');
+  if (reelBtn && reelCard) reelBtn.addEventListener('click', () => reelCard.click());
+
+  const form = $('#cform');
+  if (form) form.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(form), note = $('.cf-note', form);
+    const name = (f.get('name') || '').trim(), reply = (f.get('reply') || '').trim(), msg = (f.get('msg') || '').trim();
+    if (!name || !reply || !msg) { note.textContent = 'PLEASE FILL IN YOUR NAME, CONTACT AND MESSAGE.'; return; }
+    const body = `Hi Yazed,\n\n${msg}\n\nProject: ${f.get('type')}\nName: ${name}\nReply to: ${reply}`;
+    const via = e.submitter && e.submitter.value;
+    if (via === 'mail') location.href = `mailto:yazed.mlhem@gmail.com?subject=${encodeURIComponent('Project enquiry — ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
+    else window.open(`https://wa.me/9613705903?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+    note.textContent = via === 'mail' ? 'YOUR EMAIL APP IS OPENING WITH THE MESSAGE READY.' : 'WHATSAPP IS OPENING WITH THE MESSAGE READY.';
+    if (window.gtag) gtag('event', 'generate_lead', { method: via === 'mail' ? 'email' : 'whatsapp' });
+  });
+
+  const gaId = ($('meta[name="ga-id"]') || {}).content;
+  if (gaId) {
+    const g = document.createElement('script'); g.async = true; g.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`; document.head.appendChild(g);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', gaId);
+  }
+
   /* ---------- tiles: soft spotlight under the pointer ---------- */
   $$('.tile').forEach(t => t.addEventListener('pointermove', e => {
     const r = t.getBoundingClientRect();

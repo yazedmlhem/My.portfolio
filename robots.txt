@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yazedmlhem.github.io/My.portfolio/sitemap.xml
