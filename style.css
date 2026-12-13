@@ -213,6 +213,8 @@ a{color:inherit;text-decoration:none}
 .card-btn:hover .card-cap b{color:var(--lime)}
 button.btn{border:0;cursor:pointer;font-family:inherit}
 #w-photo{margin-top:clamp(60px,8vw,110px)}
+.lb-meta{display:block;margin-top:6px;color:var(--muted);font-size:10px;letter-spacing:.06em}
+.lb-meta a{color:var(--lime)}
 /* showreel */
 .reel{position:relative;z-index:2;display:grid;grid-template-columns:1fr minmax(240px,340px);gap:clamp(32px,6vw,96px);align-items:center;padding:clamp(80px,12vw,150px) max(var(--pad,24px),calc((100% - 1200px)/2));background:var(--night);border-radius:var(--r,40px) var(--r,40px) 0 0;box-shadow:0 -30px 80px #0007}
 .reel + .story{border-radius:0;box-shadow:none;border-top:1px solid #e7ffdb14}

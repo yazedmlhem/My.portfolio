@@ -126,10 +126,12 @@
     }
     allLoopsOff();
     stage.replaceChildren(el); lbCap.textContent = c.dataset.title;
-    if (k === 'yt') { const a = document.createElement('a'); a.href = `https://www.youtube.com/watch?v=${c.dataset.id}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YOUTUBE ↗'; lbCap.append('  ·  ', a); }
+    if (c.dataset.meta) { const m = document.createElement('span'); m.className = 'lb-meta'; m.textContent = c.dataset.meta; lbCap.append(m); }
+    if (k === 'yt') { const a = document.createElement('a'); a.href = `https://www.youtube.com/watch?v=${c.dataset.id}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YOUTUBE ↗'; (c.dataset.meta ? $('.lb-meta', lbCap) : lbCap).append('  ·  ', a); }
     lb.showModal();
   };
   const bindCard = c => {
+    if (c.dataset.meta) $('.card-btn', c).title = c.dataset.meta;
     if (c.dataset.kind !== 'ytext' && lb && lb.showModal) $('.card-btn', c).addEventListener('click', e => { e.preventDefault(); openCard(c); });
     if (c.dataset.loop && !reduced) {
       if (canHover) { c.addEventListener('pointerenter', () => loopOn(c)); c.addEventListener('pointerleave', () => loopOff(c)); }
