@@ -136,6 +136,13 @@
     lb.addEventListener('close', () => stage.replaceChildren());
   }
 
+  $$('.wcat .more').forEach(b => b.addEventListener('click', () => {
+    const cat = b.closest('.wcat'), open = cat.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+    $('span', b).textContent = open ? 'SHOW LESS' : `VIEW MORE · ${b.dataset.n}`;
+    if (!open) { cards.forEach(loopOff); cat.scrollIntoView({ block: 'start' }); }
+  }));
+
   const wnavLinks = $$('.wnav a');
   if (wnavLinks.length && 'IntersectionObserver' in window) {
     const nio = new IntersectionObserver(es => es.forEach(e => {
