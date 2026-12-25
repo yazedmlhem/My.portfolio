@@ -193,6 +193,9 @@ a{color:inherit;text-decoration:none}
 .more:hover i{background:var(--ink);color:var(--lime)}
 .wcat.open .more i{transform:rotate(45deg)}
 .g-img .card{break-inside:avoid;margin-bottom:clamp(10px,1.2vw,16px)}
+.g-pack{grid-template-columns:repeat(3,1fr);row-gap:clamp(18px,2vw,28px)}
+@media (max-width:1000px){.g-pack{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.g-pack{grid-template-columns:1fr}}
 .card-btn{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .card-media{position:relative;display:block;overflow:hidden;border-radius:14px;background:#0f1611;transform:translateZ(0)}
 .r916{aspect-ratio:9/16}.r169{aspect-ratio:16/9}
